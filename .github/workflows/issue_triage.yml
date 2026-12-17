@@ -1,0 +1,114 @@
+name: MeshForge-RS Issue Triage
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: github.event.issue.user.type != 'Bot' && github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Auto-classify issue and post single helpful guidance comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          node - <<'NODE'
+          const repo = process.env.GITHUB_REPOSITORY;
+          const token = process.env.GITHUB_TOKEN;
+          const num = Number(process.env.ISSUE_NUMBER || "0");
+          const title = String(process.env.ISSUE_TITLE || "");
+          const body = String(process.env.ISSUE_BODY || "");
+          if (!repo || !token || !num) process.exit(0);
+
+          const MARKER = "<!-- meshforge-auto-triage -->";
+          const apiBase = `https://api.github.com/repos/${repo}`;
+          const headers = {
+            authorization: `Bearer ${token}`,
+            accept: "application/vnd.github+json",
+            "user-agent": "MeshForge-Issue-Triage/1.0",
+            "content-type": "application/json",
+          };
+
+          const commentsRes = await fetch(`${apiBase}/issues/${num}/comments?per_page=100`, {
+            headers,
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!commentsRes.ok) {
+            console.error(`Failed to read comments (${commentsRes.status}); aborting to avoid duplicate comment.`);
+            process.exit(1);
+          }
+          const comments = await commentsRes.json();
+          if (comments.some((c) => typeof c.body === "string" && c.body.includes(MARKER))) {
+            console.log(`Issue #${num} already triaged; skipping duplicate comment.`);
+            process.exit(0);
+          }
+
+          const combined = `${title}\n${body}`.toLowerCase();
+          const isProSupport = /(license|paddle|pro bundle|activation|billing|refund|download link|indie|team)/.test(combined);
+          const isBug = /(crash|panic|segfault|bug|error|fail|broken|non-manifold|obj|stl|ply|gltf)/.test(combined);
+
+          let label = "triage";
+          let reply = "";
+          if (isProSupport) {
+            label = "pro-support";
+            reply = [
+              MARKER,
+              "Thanks for reaching out about **MeshForge-RS Pro**!",
+              "",
+              "- **Important**: Never share your full `MF-PRO-...` / `MF-IND-...` license key or private billing email in a public issue.",
+              "- **Instant License & Signed Bundle Portal**: https://meshforge-wasm-pseo.pages.dev/#license-verify",
+              "- **Private Pro Support / 14-Day Refund Help**: Email `ttthkim@gmail.com` with your Paddle transaction ID (`txn_...`) for same-business-day resolution.",
+            ].join("\n");
+          } else if (isBug) {
+            label = "bug";
+            reply = [
+              MARKER,
+              "Thanks for reporting an issue with **MeshForge-RS**!",
+              "",
+              "To help reproduce and patch this quickly, please share (without confidential client meshes):",
+              "1. Your OS & build (`Windows x64`, `macOS arm64`, or `Linux x64`) and `meshforge_cli --version`.",
+              "2. Output of `meshforge_cli <input> --qa` or vertex/triangle counts.",
+              "3. For Studio batch automation & multi-core speedups, see the Pro license portal: https://meshforge-wasm-pseo.pages.dev/",
+            ].join("\n");
+          } else {
+            label = "triage";
+            reply = [
+              MARKER,
+              "Thanks for opening an issue on **MeshForge-RS**!",
+              "",
+              "- **Quickstart**: Run `meshforge_cli input.obj --qa` to inspect non-manifold edges, watertightness, and degenerate faces in milliseconds.",
+              "- **Interactive Browser Benchmark & Pro Studio License**: https://meshforge-wasm-pseo.pages.dev/",
+            ].join("\n");
+          }
+
+          await fetch(`${apiBase}/issues/${num}/labels`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ labels: [label] }),
+            signal: AbortSignal.timeout(15000),
+          });
+
+          const postRes = await fetch(`${apiBase}/issues/${num}/comments`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ body: reply }),
+            signal: AbortSignal.timeout(15000),
+          });
+          console.log(`Triaged issue #${num} with label '${label}' (comment status=${postRes.status}).`);
+          NODE
