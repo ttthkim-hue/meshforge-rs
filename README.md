@@ -4,6 +4,12 @@
 
 Turn messy high-poly AI-generated meshes (Meshy, Tripo, Hunyuan3D, Rodin) and raw 3D scans into **game-ready single-atlas PBR assets with 3 independent UV-aligned LODs** in ~2 seconds — 100% locally on CPU, zero cloud uploads, zero network telemetry.
 
+![MeshForge-RS v1.1.0 Textured LODs & 2K PBR Showcase](assets/v110_showcase_01_textured_lods_pbr.jpg)
+
+![MeshForge-RS v1.1.0 Multi-Node 164K Scan Repair & 96-Cubed Voxel AO](assets/v110_showcase_02_real_scan_164k_ao.jpg)
+
+![MeshForge-RS v1.1.0 3-Material -> 1 Unified 2K PBR Atlas](assets/v110_showcase_03_hard_surface.jpg)
+
 ## What MeshForge-RS Actually Does (Honest Engineering Scope)
 
 MeshForge-RS is a **fast, crash-free game-engine preparation pipeline** built in zero-bloat Rust (~1 MB native binary):
@@ -27,20 +33,20 @@ MeshForge-RS is a **fast, crash-free game-engine preparation pipeline** built in
 | **NIH 3D Visible Human Heart (14-Node Scan)** | 164,119 tris / 14 meshes | 8,000 / 3,999 / 1,599 tris | 16,180 degen & 118 shards pruned, **0** non-manifold | **0.35%** | 2K / 1K / 512px + DX Normal + Voxel AO (`std 0.35`) | **2.11 s** |
 | **3-Material Hard-Surface Assembly** | 120,704 tris / 3 materials | 9,999 / 4,999 / 1,999 tris | 81.5% quads, 2 non-manifold, single draw-call atlas | **0.24%** | 2K / 1K / 512px Single Atlas | **2.35 s** |
 
-*Benchmark hardware note: Measured on AMD Threadripper PRO 7965WX (48 CPU threads, CPU-only, 0 GPU). Typical 8–16 thread desktop CPUs complete the same 2K 3-LOD pipeline in ~3–6 s.*
+*Benchmark hardware note: Measured on AMD Threadripper PRO 7965WX (48 CPU threads, CPU-only, 0 GPU). Typical 8–16 thread desktop CPUs complete the same 2K 3-LOD pipeline in ~3–6 s. Full 8-asset reproducible stress matrix (up to 1M+ tris): [BENCHMARKS.md](BENCHMARKS.md).*
 
 ## Editions
 
-| Capability | Community Edition (Free · GPLv3) | Indie Pro ($29 · Superhive) | Studio 5-Seat ($99 · Superhive) |
-| :--- | :---: | :---: | :---: |
-| 100% Offline, Zero Network / Zero DRM | Included | Included | Included |
-| Mesh Repair + Multi-Node glTF Hierarchy | Included | Included | Included |
-| 3-Tier Independently Baked LODs (`LOD0/1/2`) | Included | Included | Included |
-| Multi-Material -> Single-Atlas 4-Map PBR + Voxel AO | Up to 2K (2048px) | Up to **4K (4096px)** | Up to **4K (4096px)** |
-| 6 One-Click Presets + Topology Inspector HUD | Included | Included | Included |
-| Batch `.glb`/`.obj` Folder Pipeline (N-Panel & CLI) | — | **Included** | **Included** |
-| 4-Tool Headless MCP Server (Automation / CI) | — | **Included** | **Included** |
-| Commercial Seats & Support | Personal / OSS | 1 Commercial Seat | 5 Seats + Priority |
+| Capability | Community Edition (Free · GPLv3) | Indie Pro ($29 · Superhive) | Studio 5-Seat ($99 · Superhive) | Pro Team ($49/mo · Paddle) |
+| :--- | :---: | :---: | :---: | :---: |
+| 100% Offline, Zero Network / Zero DRM | Included | Included | Included | Included |
+| Mesh Repair + Multi-Node glTF Hierarchy | Included | Included | Included | Included |
+| 3-Tier Independently Baked LODs (`LOD0/1/2`) | Included | Included | Included | Included |
+| Multi-Material -> Single-Atlas 4-Map PBR + Voxel AO | Up to 2K (2048px) | Up to **4K (4096px)** | Up to **4K (4096px)** | Up to **4K (4096px)** |
+| 6 One-Click Presets + Topology Inspector HUD | Included | Included | Included | Included |
+| Batch `.glb`/`.obj` Folder Pipeline (N-Panel & CLI) | — | **Included** | **Included** | **Included** |
+| 4-Tool Headless MCP Server (Automation / CI) | — | **Included** | **Included** | **Included** |
+| Commercial Seats & Support | Personal / OSS | 1 Commercial Seat | 5 Seats + Priority | Team + Invoice VAT/GST |
 
 ## Building from Source
 
@@ -62,5 +68,7 @@ Blender Extension bridge (`blender_extension/`) and core Rust source are license
 
 ## Links
 
-- **MeshForge Studio Hub (Pro Team & Browser GLB Preflight)**: https://meshforge-wasm-pseo.pages.dev/
+- **MeshForge Studio Hub (Pro Team, Visual Proof & Browser GLB Preflight)**: https://meshforge-wasm-pseo.pages.dev/
+- **MeshForge Prep (100% Pure-Python Edition)**: Submitted to Blender Extensions (`extensions.blender.org`, Awaiting Review)
+- **Full Reproducible CPU Benchmarks (including 252K & 1M+ stress runs)**: [BENCHMARKS.md](BENCHMARKS.md)
 - **Free 10-Gate GLB/OBJ QA CLI (`meshforge_qa_gate`)**: https://github.com/ttthkim-hue/meshforge-qa-gate
