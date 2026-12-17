@@ -9,4 +9,5 @@ __pycache__/
 *.gif
 *.png
 *.jpg
+!assets/*.jpg
 _tmp*
