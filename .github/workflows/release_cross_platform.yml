@@ -1,0 +1,77 @@
+name: MeshForge-RS Cross-Platform Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin_name: meshforge_cli.exe
+            platform_id: windows-x64
+            pkg_suffix: windows_x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin_name: meshforge_cli
+            platform_id: macos-arm64
+            pkg_suffix: macos_arm64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bin_name: meshforge_cli
+            platform_id: linux-x64
+            pkg_suffix: linux_x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Run Rust Unit Tests
+        working-directory: engine_rs
+        run: cargo test --release
+      - name: Build Native Rust CLI
+        working-directory: engine_rs
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Package Community & Pro Blender Extension ZIPs (Strict Single-Platform)
+        shell: python
+        run: |
+          import re, zipfile
+          from pathlib import Path
+
+          plat = "${{ matrix.platform_id }}"
+          suffix = "${{ matrix.pkg_suffix }}"
+          bin_src = Path("engine_rs/target/${{ matrix.target }}/release/${{ matrix.bin_name }}")
+          init_src = Path("blender_extension/__init__.py").read_text(encoding="utf-8")
+          man_src = Path("blender_extension/blender_manifest.toml").read_text(encoding="utf-8")
+          man_plat = re.sub(r'(?m)^platforms\s*=\s*\[.*?\]', f'platforms = ["{plat}"]', man_src)
+
+          # 1) Community Free Edition (extensions.blender.org compliant: zero paywall, zero network, single-platform)
+          comm_zip = Path(f"meshforge_rs_v110_community_{suffix}.zip")
+          with zipfile.ZipFile(comm_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+              zf.writestr("meshforge_rs/__init__.py", init_src)
+              zf.writestr("meshforge_rs/blender_manifest.toml", man_plat)
+              if Path("LICENSE").exists():
+                  zf.write("LICENSE", "meshforge_rs/LICENSE")
+              zf.write(bin_src, f"meshforge_rs/bin/{bin_src.name}")
+
+          # 2) Pro/Studio Edition (Superhive: unlocked 4K + Batch Folder + MCP server)
+          pro_init = init_src.replace('EDITION_MODE = "COMMUNITY"', 'EDITION_MODE = "PRO"', 1)
+          pro_zip = Path(f"meshforge_rs_v110_pro_{suffix}.zip")
+          with zipfile.ZipFile(pro_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+              zf.writestr("meshforge_rs/__init__.py", pro_init)
+              zf.writestr("meshforge_rs/blender_manifest.toml", man_plat)
+              if Path("LICENSE").exists():
+                  zf.write("LICENSE", "meshforge_rs/LICENSE")
+              zf.write(bin_src, f"meshforge_rs/bin/{bin_src.name}")
+              zf.write("mcp_server/meshforge_mcp.py", "meshforge_rs/mcp/meshforge_mcp.py")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meshforge-rs-${{ matrix.pkg_suffix }}
+          path: meshforge_rs_v110_*_${{ matrix.pkg_suffix }}.zip

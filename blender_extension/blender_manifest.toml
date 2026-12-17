@@ -1,0 +1,23 @@
+schema_version = "1.0.0"
+
+id = "meshforge_rs"
+version = "1.1.0"
+name = "MeshForge-RS"
+tagline = "1-click Rust AI 3D repair, 3-tier LODs & PBR atlas baker"
+maintainer = "MeshForge Studio"
+type = "add-on"
+
+website = "https://github.com/ttthkim-hue/meshforge-rs"
+tags = ["Mesh", "Import-Export", "Game Engine", "Bake"]
+
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+copyright = [
+  "2026 MeshForge Studio",
+]
+
+platforms = ["windows-x64"]
+
+[permissions]
+files = "Import and export local 3D meshes and baked PBR textures"

@@ -1,0 +1,12 @@
+engine_rs/target/
+dist/
+benchmarks/
+*.bak*
+__pycache__/
+*.pyc
+*.zip
+*.mp4
+*.gif
+*.png
+*.jpg
+_tmp*
