@@ -4,6 +4,10 @@
 
 Turn messy high-poly AI-generated meshes (Meshy, Tripo, Hunyuan3D, Rodin) and raw 3D scans into **game-ready single-atlas PBR assets with 3 independent UV-aligned LODs** in ~2 seconds — 100% locally on CPU, zero cloud uploads, zero network telemetry.
 
+**[Download Free v1.1.0 (Win/Mac/Linux)](https://github.com/ttthkim-hue/meshforge-rs/releases/tag/v1.1.0)** · **[Browser GLB Inspector & Live Benchmarks](https://meshforge-wasm-pseo.pages.dev/)** · **[AI Scan -> UE5 Guide](https://meshforge-wasm-pseo.pages.dev/meshy-tripo-to-ue5.html)** · **[Pro Team ($49/mo)](https://meshforge-wasm-pseo.pages.dev/#pricing)** · **[Free QA Gate CLI](https://github.com/ttthkim-hue/meshforge-qa-gate)**
+
+![MeshForge-RS v1.1.0 16s Offline Demo](assets/meshforge_rs_v110_demo_16s.gif)
+
 ![MeshForge-RS v1.1.0 Textured LODs & 2K PBR Showcase](assets/v110_showcase_01_textured_lods_pbr.jpg)
 
 ![MeshForge-RS v1.1.0 Multi-Node 164K Scan Repair & 96-Cubed Voxel AO](assets/v110_showcase_02_real_scan_164k_ao.jpg)
